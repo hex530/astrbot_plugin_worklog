@@ -1,0 +1,20 @@
+name: astrbot_plugin_worklog
+display_name: 工作日志·手账本
+author: 夕小柠
+contact:
+  qq: 123456789
+desc: 工作日志独立插件：工具调用记录 SQLite 永久存证 + LivingMemory 记忆库互通 + 手账风管理面板 + 可配置记录提示词（工具调用时自动注入引导 AI 记录修改内容）
+version: 1.2.0
+repo: ""
+help: |
+  插件启动后自动注册 WUI 面板：
+  访问路径 /api/v1/plugins/extensions/astrbot_plugin_worklog/worklog
+  功能：手账风日记面板，支持搜索、日期过滤、统计、删除、写入工作日志记录
+
+  配置项（插件设置里填写）：
+  - summary_prompt：工具调用时注入的记录提示词，可自由修改，留空关闭注入
+  - auto_record：自动记录开关，开启后 AI 在工具调用后按提示词自动判断并记录
+
+  互通：写入日志时同步进 LivingMemory 记忆库（importance=0.7），对话可检索
+  模型工具：worklog_add 记录工作内容（支持 summary 总结），worklog_search 检索历史工作记录，worklog_delete 按 id 删除记录（需 confirm=true 确认）
+  旧路径兼容：/api/v1/plugins/extensions/astrbot_plugin_bridge/worklog 仍可用

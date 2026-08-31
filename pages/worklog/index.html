@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>工作日志·手账本</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC", "Microsoft YaHei", serif;
+  background: #e8dcc3;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(120,100,60,.06) 1px, transparent 1px),
+    radial-gradient(circle at 70% 60%, rgba(120,100,60,.05) 1px, transparent 1px),
+    linear-gradient(rgba(120,100,60,.03) 1px, transparent 1px);
+  background-size: 14px 14px, 18px 18px, 100% 26px;
+  color: #4a3f35;
+  min-height: 100vh;
+  padding: 28px 16px;
+}
+.notebook {
+  max-width: 1080px;
+  margin: 0 auto;
+  background: #f7efdc;
+  border-radius: 4px 14px 14px 4px;
+  box-shadow: 0 10px 40px rgba(80,60,30,.25), inset 0 0 60px rgba(160,130,80,.08);
+  position: relative;
+  padding: 34px 30px 40px 44px;
+  border: 1px solid #d9c9a8;
+}
+.notebook::before {
+  content: "";
+  position: absolute;
+  left: 22px; top: 0; bottom: 0;
+  width: 2px;
+  background: repeating-linear-gradient(to bottom, #c0392b 0 10px, transparent 10px 18px);
+  opacity: .55;
+}
+.notebook::after {
+  content: "";
+  position: absolute;
+  left: 27px; top: 0; bottom: 0;
+  width: 1px;
+  background: rgba(192,57,43,.15);
+}
+.header {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px; margin-bottom: 26px;
+  border-bottom: 2px solid #c9b68e;
+  padding-bottom: 14px;
+}
+.header h1 {
+  font-size: 30px; font-weight: 700; color: #5b4632;
+  letter-spacing: 2px; position: relative;
+}
+.header h1::after {
+  content: "✎"; position: absolute; right: -30px; top: -6px;
+  color: #c0392b; font-size: 22px; transform: rotate(-12deg);
+}
+.header .sub { font-size: 13px; color: #8d7b60; }
+.stamps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+.stamp {
+  background: #fff9e8;
+  border: 1px solid #d9c9a8;
+  border-radius: 3px;
+  padding: 12px 16px;
+  box-shadow: 2px 3px 0 rgba(120,95,50,.12);
+  transform: rotate(var(--rot, 0deg));
+  position: relative;
+}
+.stamp:nth-child(odd) { --rot: -0.6deg; }
+.stamp:nth-child(even) { --rot: 0.5deg; }
+.stamp::before {
+  content: ""; position: absolute; top: 8px; right: 10px; bottom: 8px; left: 10px;
+  border: 1px dashed rgba(180,140,80,.25); border-radius: 2px; pointer-events: none;
+}
+.stamp .label { font-size: 12px; color: #9a866a; letter-spacing: 1px; }
+.stamp .num { font-size: 24px; font-weight: 700; color: #7a5c33; margin-top: 4px; }
+.stamp .num.small { font-size: 14px; font-weight: 600; line-height: 1.7; color: #8a6d45; }
+.stamp.ok .num { color: #2e7d32; }
+.filter {
+  background: #f3e8cf;
+  border: 1px solid #d9c9a8;
+  border-radius: 4px;
+  padding: 12px 16px;
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  margin-bottom: 20px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+}
+.filter input {
+  background: #fffdf5; border: 1px solid #d0bd97; border-radius: 3px;
+  color: #4a3f35; padding: 7px 12px; font-size: 14px; outline: none;
+  font-family: inherit;
+}
+.filter input:focus { border-color: #b08968; }
+.filter .kw { flex: 1; min-width: 170px; }
+.btn {
+  background: #8a6d3f; border: none; border-radius: 3px; color: #fff8e8;
+  padding: 8px 20px; font-size: 14px; cursor: pointer; font-family: inherit;
+  box-shadow: 0 2px 0 #6d5330;
+}
+.btn:hover { background: #9a7c4a; }
+.btn:active { box-shadow: none; transform: translateY(2px); }
+.btn.ghost { background: #cfc0a2; box-shadow: 0 2px 0 #a89778; }
+.btn.ghost:hover { background: #d8caae; }
+.btn.danger { background: #b0554a; box-shadow: 0 2px 0 #8a3d34; }
+.btn.danger:hover { background: #c05f53; }
+.btn.mini { padding: 3px 10px; font-size: 12px; }
+.diary { display: flex; flex-direction: column; gap: 12px; }
+.entry {
+  background: #fffdf4;
+  border: 1px solid #ddcdaa;
+  border-left: 4px solid #b08968;
+  border-radius: 2px 8px 8px 2px;
+  padding: 14px 18px;
+  box-shadow: 1px 2px 0 rgba(120,95,50,.08);
+  position: relative;
+}
+.entry:hover { border-left-color: #c0392b; box-shadow: 2px 3px 0 rgba(120,95,50,.14); }
+.entry-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.entry .date {
+  font-size: 13px; color: #8d7b60; font-family: ui-monospace, Consolas, monospace;
+  background: #f3e8cf; padding: 2px 8px; border-radius: 2px;
+}
+.tag {
+  font-size: 12px; padding: 2px 10px; border-radius: 10px;
+  background: #e8d5b5; color: #6d5330; font-weight: 600; letter-spacing: .5px;
+}
+.tag.ok { background: #d5e8cf; color: #2e6b2e; }
+.tag.err { background: #f0d3cf; color: #a04034; }
+.entry .dur { font-size: 12px; color: #a49377; margin-left: auto; }
+.entry .body { font-size: 14px; color: #4a3f35; line-height: 1.75; }
+.entry .body .mono {
+  font-family: ui-monospace, Consolas, monospace; font-size: 12.5px;
+  color: #7a5c33; word-break: break-all;
+}
+.entry .summary {
+  margin-top: 8px; padding: 8px 12px;
+  background: #fbf3dd; border-left: 3px solid #c9a86a;
+  font-size: 13.5px; color: #6d5330; line-height: 1.7;
+}
+.entry .summary::before { content: "✎ "; color: #b08968; }
+.entry .del { position: absolute; top: 12px; right: 12px; opacity: 0; transition: opacity .2s; }
+.entry:hover .del { opacity: 1; }
+.empty {
+  text-align: center; color: #a49377; padding: 50px 0;
+  font-size: 15px; letter-spacing: 2px;
+}
+.empty::before { content: "📖 "; }
+.pager {
+  display: flex; align-items: center; justify-content: flex-end; gap: 12px;
+  padding: 16px 4px 0; font-size: 13px; color: #8d7b60;
+}
+.pager button {
+  background: #cfc0a2; border: none; border-radius: 3px; color: #4a3f35;
+  padding: 6px 16px; cursor: pointer; font-family: inherit; font-size: 13px;
+  box-shadow: 0 2px 0 #a89778;
+}
+.pager button:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+.toast {
+  position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+  background: #6d5330; color: #fff8e8; padding: 10px 24px;
+  border-radius: 4px; font-size: 14px; opacity: 0;
+  transition: opacity .25s; pointer-events: none; z-index: 99;
+  box-shadow: 0 4px 16px rgba(60,40,10,.3);
+}
+.toast.show { opacity: 1; }
+.toast.err { background: #a04034; }
+@media (max-width: 640px) {
+  .stamps { grid-template-columns: 1fr 1fr; }
+  .notebook { padding: 24px 16px 30px 30px; }
+  body { padding: 12px 8px; }
+}
+</style>
+</head>
+<body>
+<div class="notebook">
+  <div class="header">
+    <h1>工作日志</h1>
+    <div class="sub">工具调用记录 · 永久存证 · 不随记忆衰减</div>
+  </div>
+
+  <div class="stamps">
+    <div class="stamp">
+      <div class="label">总记录数</div>
+      <div class="num" id="statTotal">-</div>
+    </div>
+    <div class="stamp">
+      <div class="label">今日新增</div>
+      <div class="num" id="statToday">-</div>
+    </div>
+    <div class="stamp">
+      <div class="label">工具调用 TOP</div>
+      <div class="num small" id="statTop">-</div>
+    </div>
+    <div class="stamp" id="bridgeCard">
+      <div class="label">记忆库互通</div>
+      <div class="num small" id="statBridge">检测中…</div>
+    </div>
+  </div>
+
+  <div class="filter">
+    <input class="kw" id="fKeyword" type="text" placeholder="翻翻日记：工具名 / 参数 / 总结 / 会话">
+    <input id="fStart" type="date" title="开始日期">
+    <input id="fEnd" type="date" title="结束日期">
+    <button class="btn" id="btnSearch">查询</button>
+    <button class="btn ghost" id="btnReset">重置</button>
+  </div>
+
+  <div class="diary" id="diary">
+    <div class="empty">翻开日记本…</div>
+  </div>
+
+  <div class="pager">
+    <span id="pageInfo">第 0 / 0 页</span>
+    <button id="btnPrev">← 上一页</button>
+    <button id="btnNext">下一页 →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var API_BASE = '/api/v1/plugins/extensions/astrbot_plugin_worklog/worklog/api';
+  var state = { page: 1, pageSize: 20, total: 0, pages: 0 };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function toast(msg, isErr) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (isErr ? ' err' : '');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.className = 'toast'; }, 3200);
+  }
+
+    function getBridge(timeoutMs) {
+    return new Promise(function (resolve) {
+      var b = window.AstrBotPluginPage;
+      if (b) { resolve(b); return; }
+      var deadline = Date.now() + (timeoutMs || 4000);
+      var timer = setInterval(function () {
+        b = window.AstrBotPluginPage;
+        if (b || Date.now() > deadline) {
+          clearInterval(timer);
+          resolve(b || null);
+        }
+      }, 100);
+    });
+  }
+
+  function waitBridgeReady(timeoutMs, bridge) {
+    bridge = bridge || window.AstrBotPluginPage;
+    if (!bridge || typeof bridge.ready !== 'function') return Promise.resolve();
+    return Promise.race([
+      bridge.ready(),
+      new Promise(function (resolve) { setTimeout(resolve, timeoutMs || 3000); })
+    ]);
+  }
+
+  function bridgeApi(cleanPath, method, opts) {
+    var bridge = window.AstrBotPluginPage;
+    var qi = cleanPath.indexOf('?');
+    var params = {};
+    var path = cleanPath;
+    if (qi !== -1) {
+      new URLSearchParams(cleanPath.substring(qi + 1)).forEach(function (v, k) { params[k] = v; });
+      path = cleanPath.substring(0, qi);
+    }
+    var body = {};
+    var p;
+    if (method === 'POST') {
+      if (opts && opts.body) {
+        new URLSearchParams(opts.body).forEach(function (v, k) { body[k] = v; });
+      }
+      p = bridge.apiPost(path, body);
+    } else {
+      p = bridge.apiGet(path, params);
+    }
+    return p.then(function (data) { return { code: 0, msg: 'ok', data: data }; });
+  }
+
+  function fetchApi(url, opts) {
+    opts = opts || {};
+    opts.headers = opts.headers || {};
+    var token = '';
+    try { token = localStorage.getItem('token') || ''; } catch (e) {}
+    if (!token) {
+      try {
+        var m = document.cookie.match(/(?:^|;\s*)token=([^;]+)/);
+        if (m) token = decodeURIComponent(m[1]);
+      } catch (e) {}
+    }
+    if (!token) {
+      try {
+        var q = location.search.match(/[?&]token=([^&]+)/);
+        if (q) token = decodeURIComponent(q[1]);
+      } catch (e) {}
+    }
+    if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+    opts.credentials = 'include';
+    return fetch(url, opts).then(function (res) {
+      var ct = (res.headers.get('content-type') || '');
+      if (res.status === 401 || res.status === 403) {
+        throw new Error('需要登录 Dashboard 后使用');
+      }
+      if (ct.indexOf('application/json') === -1) {
+        throw new Error('接口返回异常（HTTP ' + res.status + '）');
+      }
+      return res.json();
+    });
+  }
+
+  function request(url, opts) {
+    opts = opts || {};
+    var method = (opts.method || 'GET').toUpperCase();
+    var apiPrefix = API_BASE + '/';
+    var cleanPath = url.indexOf(apiPrefix) === 0 ? url.substring(apiPrefix.length) : url;
+    return getBridge(4000).then(function (bridge) {
+      if (bridge && typeof bridge.apiGet === 'function') {
+        // bridge 父窗口会把 endpoint 拼成 /api/plug/{插件名}/{endpoint}，
+        // 所以必须传带 worklog/api 的完整相对路径，否则 404
+        var bridgePath = cleanPath.indexOf('worklog/api/') === 0 ? cleanPath : 'worklog/api/' + cleanPath;
+        // AstrBot 面板用 sandbox iframe 打开插件页面（缺 allow-same-origin）：
+        // localStorage 抛 SecurityError、fetch 被 CORS 拦截，唯一可靠通道是 bridge。
+        // 先等 bridge ready，失败重试一次；只有顶层窗口（直接打开页面）才 fallback fetch。
+        return waitBridgeReady(3000, bridge).then(function () {
+          return bridgeApi(bridgePath, method, opts);
+        }).catch(function () {
+          return bridgeApi(bridgePath, method, opts);
+        }).catch(function (e) {
+          if (!window.self || window.self === window.top) return fetchApi(url, opts);
+          throw e;
+        });
+      }
+      return fetchApi(url, opts);
+    });
+  }
+
+  function fmt(v) {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'string') return v;
+    try { return JSON.stringify(v, null, 1); } catch (e) { return String(v); }
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '"', "'": '&#39;' }[c];
+    });
+  }
+
+  function buildQuery(extra) {
+    var q = [];
+    var kw = $('fKeyword').value.trim();
+    var s = $('fStart').value;
+    var e = $('fEnd').value;
+    if (kw) q.push('keyword=' + encodeURIComponent(kw));
+    if (s) q.push('start_date=' + encodeURIComponent(s));
+    if (e) q.push('end_date=' + encodeURIComponent(e));
+    if (extra) q.push(extra);
+    return q.join('&');
+  }
+
+  function render(rows) {
+    var box = $('diary');
+    if (!rows.length) {
+      box.innerHTML = '<div class="empty">这一页是空的，还没有记录</div>';
+      return;
+    }
+    box.innerHTML = rows.map(function (r) {
+      var statusCls = r.status === 'ok' ? 'ok' : 'err';
+      var statusTxt = r.status === 'ok' ? '完成' : esc(r.status || '异常');
+      var dur = r.duration_ms != null && r.duration_ms > 0 ? r.duration_ms + 'ms' : '';
+      var summary = r.summary ? '<div class="summary">' + esc(r.summary) + '</div>' : '';
+      var params = esc(fmt(r.params)).slice(0, 300);
+      var result = esc(fmt(r.result)).slice(0, 300);
+      var session = r.session_id ? '<div class="mono">会话: ' + esc(r.session_id) + '</div>' : '';
+      return '<div class="entry">' +
+        '<div class="entry-head">' +
+          '<span class="date">' + esc(r.created_at) + '</span>' +
+          '<span class="tag">' + esc(r.tool_name) + '</span>' +
+          '<span class="tag ' + statusCls + '">' + statusTxt + '</span>' +
+          (dur ? '<span class="dur">⏱ ' + dur + '</span>' : '') +
+          '<button class="btn danger mini del" data-id="' + r.id + '">删</button>' +
+        '</div>' +
+        (params ? '<div class="body"><span class="mono">' + params + '</span></div>' : '') +
+        summary +
+        (result ? '<div class="body" style="margin-top:4px;"><span class="mono">→ ' + result + '</span></div>' : '') +
+        (session ? '<div class="body" style="margin-top:4px;">' + session + '</div>' : '') +
+      '</div>';
+    }).join('');
+  }
+
+  function load() {
+    request(API_BASE + '/search?' + buildQuery('page=' + state.page + '&page_size=' + state.pageSize))
+      .then(function (json) {
+        if (json.code !== 0) { toast(json.msg || '查询失败', true); return; }
+        var d = json.data;
+        state.total = d.total;
+        state.pages = Math.max(1, Math.ceil(d.total / d.page_size));
+        render(d.items);
+        $('pageInfo').textContent = '第 ' + state.page + ' / ' + state.pages + ' 页（共 ' + d.total + ' 条）';
+        $('btnPrev').disabled = state.page <= 1;
+        $('btnNext').disabled = state.page >= state.pages;
+      })
+      .catch(function () { toast('网络错误', true); });
+  }
+
+  function loadStats() {
+    request(API_BASE + '/stats?' + buildQuery(''))
+      .then(function (json) {
+        if (json.code !== 0) return;
+        var d = json.data;
+        $('statTotal').textContent = d.total;
+        $('statToday').textContent = d.today;
+        var top = (d.top_tools || []).slice(0, 3)
+          .map(function (t) { return t.tool_name + ' ×' + t.count; })
+          .join('<br>');
+        $('statTop').innerHTML = top || '-';
+      })
+      .catch(function () {});
+  }
+
+  function loadBridge() {
+    request(API_BASE + '/bridge')
+      .then(function (json) {
+        if (json.code !== 0) return;
+        var d = json.data;
+        var el = $('statBridge');
+        var card = $('bridgeCard');
+        if (d.memory_connected) {
+          el.textContent = '已连接 ' + (d.engine || 'MemoryEngine');
+          card.className = 'stamp ok';
+        } else {
+          el.textContent = '本地模式';
+          card.className = 'stamp off';
+        }
+      })
+      .catch(function () {
+        $('statBridge').textContent = '不可用';
+        $('bridgeCard').className = 'stamp off';
+      });
+  }
+
+  function removeLog(id) {
+    if (!confirm('确定撕掉这一页（记录 #' + id + '）吗？')) return;
+    request(API_BASE + '/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'id=' + encodeURIComponent(id)
+    })
+      .then(function (json) {
+        if (json.code !== 0) { toast(json.msg || '删除失败', true); return; }
+        toast(json.data.deleted ? '已删除' : '记录不存在', !json.data.deleted);
+        load(); loadStats();
+      })
+      .catch(function () { toast('网络错误', true); });
+  }
+
+  $('btnSearch').addEventListener('click', function () { state.page = 1; load(); });
+  $('btnReset').addEventListener('click', function () {
+    $('fKeyword').value = '';
+    $('fStart').value = '';
+    $('fEnd').value = '';
+    state.page = 1;
+    load();
+  });
+  $('btnPrev').addEventListener('click', function () { if (state.page > 1) { state.page--; load(); } });
+  $('btnNext').addEventListener('click', function () { if (state.page < state.pages) { state.page++; load(); } });
+  $('fKeyword').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { state.page = 1; load(); }
+  });
+  $('diary').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-id]');
+    if (btn) removeLog(btn.getAttribute('data-id'));
+  });
+
+  loadBridge();
+  loadStats();
+  load();
+})();
+</script>
+</body>
+</html>
