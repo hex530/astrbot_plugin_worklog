@@ -1,7 +1,7 @@
 # 工作日志 · 手账本 astrbot_plugin_worklog
 
 > 工具调用记录 SQLite 永久存证 + LivingMemory 记忆库互通 + 手账风管理面板 + 可配置记录提示词
-> 版本：1.2.0 ｜ 作者：夕小柠 ｜ QQ：123456789
+> 版本：1.2.0 ｜ 作者：夕小柠
 
 ## 这是什么
 
@@ -57,3 +57,7 @@ worklog_db.py  # SQLite 持久化存储
 
 - 1.2.0：新增 worklog_delete 模型工具，AI 可自主按 id 删除记录（带确认开关）
 - 1.1.0：从 bridge 拆分独立，LivingMemory 互通 + 面板齐备
+
+## 联系
+
+- 插件群：720440381

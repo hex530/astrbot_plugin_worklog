@@ -1,8 +1,7 @@
 name: astrbot_plugin_worklog
 display_name: 工作日志·手账本
 author: 夕小柠
-contact:
-  qq: 123456789
+contact: 插件群 720440381
 desc: 工作日志独立插件：工具调用记录 SQLite 永久存证 + LivingMemory 记忆库互通 + 手账风管理面板 + 可配置记录提示词（工具调用时自动注入引导 AI 记录修改内容）
 version: 1.2.0
 repo: ""
